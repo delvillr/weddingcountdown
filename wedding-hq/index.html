@@ -53,7 +53,9 @@ async function loadSession(){
  const {data:membership,error}=await db.from("wedding_members").select("wedding_id,role").eq("user_id",currentUser.id).maybeSingle();
  if(error){showAuth("Sign-in succeeded, but the database isn't ready yet. Run the Supabase setup SQL file first. Details: "+error.message);return}
  if(!membership){$("authForm").classList.add("hidden");$("workspaceSetup").classList.remove("hidden");showAuth();return}
- weddingId=membership.wedding_id;currentRole=membership.role;hideAuth();await loadItems();
+ weddingId=membership.wedding_id;currentRole=membership.role;
+ if(currentRole==="owner"){const {error:seedError}=await db.rpc("seed_initial_wedding_data");if(seedError){showAuth("Your workspace is created. Run the starter-data SQL file in Supabase, then refresh. Details: "+seedError.message);return}}
+ hideAuth();await loadItems();
 }
 $("signIn").onclick=async()=>{setStatus("authStatus","Signing in…");const {error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});if(error){setStatus("authStatus",error.message);return}await loadSession()};
 $("signUp").onclick=async()=>{setStatus("authStatus","Creating account…");const email=$("email").value.trim(),password=$("password").value;if(password.length<8){setStatus("authStatus","Please use a password with at least 8 characters.");return}const {data,error}=await db.auth.signUp({email,password});if(error){setStatus("authStatus",error.message);return}if(!data.session){setStatus("authStatus","Check your email to confirm your account, then return here and sign in.");return}await loadSession()};
