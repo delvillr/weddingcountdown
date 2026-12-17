@@ -44,7 +44,8 @@ const labels={task:"Task",vendor:"Vendor",payment:"Payment",guest:"Guest",padrin
 const daysLeft=Math.max(0,Math.ceil((new Date(2027,6,24)-new Date())/86400000));$("days").textContent=daysLeft;
 function setStatus(id,msg){$(id).textContent=msg}
 function toggleVendorFields(section){$("vendorFields").classList.toggle("hidden",section!=="vendor")}
-function toggleGuestFields(section){$("guestFields").classList.toggle("hidden",section!=="guest")}\nfunction togglePaymentFields(section){$("paymentFields").classList.toggle("hidden",section!=="payment");if(section==="payment"){const select=$("paymentVendor");const selected=select.value;select.innerHTML='<option value="">No vendor linked</option>'+records.filter(r=>r.section==="vendor").map(v=>'<option value="'+safe(v.id)+'">'+safe(v.title)+'</option>').join("");select.value=selected}}
+function toggleGuestFields(section){$("guestFields").classList.toggle("hidden",section!=="guest")}
+function togglePaymentFields(section){$("paymentFields").classList.toggle("hidden",section!=="payment");if(section==="payment"){const select=$("paymentVendor");const selected=select.value;select.innerHTML='<option value="">No vendor linked</option>'+records.filter(r=>r.section==="vendor").map(v=>'<option value="'+safe(v.id)+'">'+safe(v.title)+'</option>').join("");select.value=selected}}
 function safe(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function showAuth(message){$("authCover").classList.remove("hidden");if(message)setStatus("authStatus",message)}
 function hideAuth(){$("authCover").classList.add("hidden")}
