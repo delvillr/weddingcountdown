@@ -41,6 +41,15 @@ const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 let currentUser=null, weddingId=null, currentRole=null, records=[];
 const $=id=>document.getElementById(id);
 const labels={task:"Task",vendor:"Vendor",payment:"Payment",guest:"Guest",padrino:"Padrino / wedding party",note:"Note"};
+const IMAGE_BUCKET="wedding-design-images";
+let selectedNoteFiles=[],existingNotePaths=[],removedNotePaths=[];
+function toggleNoteImageFields(section){$("noteImageFields").classList.toggle("hidden",section!=="note")}
+function renderSelectedImages(){$("imagePreview").innerHTML=selectedNoteFiles.map((f,i)=>"<div>"+safe(f.name)+" <button type='button' onclick='removeSelectedImage("+i+")'>Remove</button></div>").join("")}
+window.removeSelectedImage=i=>{selectedNoteFiles.splice(i,1);renderSelectedImages()};
+async function signedImageUrls(paths){const out=[];for(const path of paths||[]){const {data,error}=await db.storage.from(IMAGE_BUCKET).createSignedUrl(path,3600);if(!error&&data?.signedUrl)out.push({path,url:data.signedUrl})}return out}
+function renderExistingImages(urls){$("existingImages").innerHTML=urls.map(x=>"<div><a href='"+safe(x.url)+"' target='_blank' rel='noopener'><img src='"+safe(x.url)+"' alt='Design inspiration' style='width:100px;height:90px;object-fit:cover'></a><button type='button' onclick='removeExistingImage("+JSON.stringify(x.path)+")'>Remove image</button></div>").join("")}
+window.removeExistingImage=path=>{if(!removedNotePaths.includes(path))removedNotePaths.push(path);existingNotePaths=existingNotePaths.filter(p=>p!==path);const r=records.find(x=>x.id===$("editId").value);renderExistingImages((r?._imageUrls||[]).filter(x=>existingNotePaths.includes(x.path)))};
+
 const daysLeft=Math.max(0,Math.ceil((new Date(2027,6,24)-new Date())/86400000));$("days").textContent=daysLeft;
 function setStatus(id,msg){$(id).textContent=msg}
 function toggleVendorFields(section){$("vendorFields").classList.toggle("hidden",section!=="vendor")}
